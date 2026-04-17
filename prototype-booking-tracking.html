@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>家政宝 · 预约与订单跟踪</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #FF8C42;
+      --primary-light: #FFB380;
+      --primary-dark: #E6732A;
+      --secondary: #2D3436;
+      --accent: #00B894;
+      --background: #FFF9F5;
+      --surface: #FFFFFF;
+      --muted: #B2BEC3;
+      --divider: #F0EBE7;
+      --danger: #E17055;
+      --blue: #0984E3;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 20px rgba(0,0,0,0.10);
+      --shadow-lg: 0 8px 40px rgba(0,0,0,0.16);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+    }
+    html, body {
+      font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
+      background: #F5F0EB;
+      -webkit-font-smoothing: antialiased;
+    }
+    .num { font-family: 'Poppins', sans-serif; }
+
+    .phone-frame {
+      width: 375px;
+      min-height: 100vh;
+      background: var(--background);
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* ===== NAV ===== */
+    .top-nav {
+      height: 44px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--divider);
+    }
+    .top-nav .nav-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+    .back-btn {
+      position: absolute;
+      left: 16px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--secondary);
+      transition: background 0.15s;
+      border: none;
+    }
+    .back-btn:active { background: #dcd6d0; }
+    .nav-right {
+      position: absolute;
+      right: 16px;
+      font-size: 13px;
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ===== TABS ===== */
+    .page-tabs {
+      display: flex;
+      background: #fff;
+      border-bottom: 1px solid var(--divider);
+    }
+    .page-tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+      border: none;
+      background: none;
+      font-family: inherit;
+      transition: color 0.2s;
+    }
+    .page-tab.active { color: var(--primary); }
+    .page-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40px;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 2px 2px 0 0;
+    }
+
+    /* ===== PAGES ===== */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ===== SCROLL AREA ===== */
+    .scroll-area {
+      overflow-y: auto;
+      height: calc(100vh - 44px - 48px - 76px);
+    }
+    .scroll-area-full {
+      overflow-y: auto;
+      height: calc(100vh - 44px - 76px);
+    }
+
+    /* ===== SHARED SECTION ===== */
+    .section {
+      background: var(--surface);
+      margin: 12px 16px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--secondary);
+      padding: 16px 16px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-title .required { color: var(--danger); }
+    .section-title .badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+
+    /* ===== BOOKING: SERVICE PREVIEW ===== */
+    .service-preview {
+      padding: 14px 16px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .service-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #FFE0CC, #FFD5B5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      flex-shrink: 0;
+    }
+    .service-meta { flex: 1; }
+    .service-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+    .service-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .service-price { font-size: 20px; font-weight: 700; color: var(--primary); }
+    .service-price-origin { font-size: 12px; color: var(--muted); text-decoration: line-through; }
+    .service-tags { display: flex; gap: 4px; }
+    .service-tag {
+      font-size: 10px;
+      color: var(--accent);
+      background: #E8F5E9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    .service-change {
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 12px;
+      transition: background 0.15s;
+    }
+    .service-change:active { background: var(--divider); }
+
+    /* ===== BOOKING: SPEC SELECTOR ===== */
+    .spec-section { padding: 0 16px 14px; }
+    .spec-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    .spec-options { display: flex; gap: 8px; flex-wrap: wrap; }
+    .spec-opt {
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1.5px solid var(--divider);
+      color: var(--secondary);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .spec-opt.selected {
+      border-color: var(--primary);
+      background: rgba(255,140,66,0.08);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .spec-opt .spec-price { font-size: 11px; color: inherit; opacity: 0.8; }
+
+    /* ===== BOOKING: DATE PICKER ===== */
+    .date-picker-wrap { padding: 0 16px 14px; }
+    .date-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .date-nav-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+    .date-nav-btns { display: flex; gap: 8px; }
+    .date-nav-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid var(--divider);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .date-nav-btn:active { background: var(--divider); }
+    .date-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .date-day-label {
+      text-align: center;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 4px 0;
+    }
+    .date-cell {
+      text-align: center;
+      padding: 6px 2px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--secondary);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+    }
+    .date-cell.disabled { color: var(--muted); opacity: 0.4; pointer-events: none; }
+    .date-cell.today::after {
+      content: '今';
+      position: absolute;
+      bottom: 1px;
+      right: 1px;
+      font-size: 8px;
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .date-cell.selected {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+    }
+    .date-cell.available:not(.selected):hover {
+      background: rgba(255,140,66,0.12);
+    }
+
+    /* ===== BOOKING: TIME SLOTS ===== */
+    .time-section { padding: 0 16px 14px; }
+    .time-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    .time-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .time-slot {
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--divider);
+      color: var(--secondary);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .time-slot .time-main { font-size: 14px; font-weight: 700; }
+    .time-slot .time-sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
+    .time-slot.selected {
+      border-color: var(--primary);
+      background: rgba(255,140,66,0.08);
+      color: var(--primary);
+    }
+    .time-slot.disabled { opacity: 0.4; pointer-events: none; }
+    .time-slot.booked {
+      background: var(--divider);
+      color: var(--muted);
+      border-color: transparent;
+    }
+
+    /* ===== BOOKING: ADDRESS ===== */
+    .address-card {
+      padding: 14px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      cursor: pointer;
+    }
+    .address-icon-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255,140,66,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 18px;
+    }
+    .address-info { flex: 1; }
+    .address-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--secondary);
+      margin-bottom: 4px;
+    }
+    .address-detail {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .address-default-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      margin-right: 6px;
+    }
+    .address-arrow {
+      color: var(--muted);
+      font-size: 18px;
+      align-self: center;
+    }
+
+    /* ===== BOOKING: REMARK ===== */
+    .remark-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 0 16px 14px;
+    }
+    .remark-label {
+      font-size: 13px;
+      color: var(--secondary);
+      font-weight: 500;
+      width: 64px;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+    .remark-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      color: var(--secondary);
+      background: #FAFAFA;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: inherit;
+      resize: none;
+      height: 64px;
+      border: 1.5px solid transparent;
+      transition: border-color 0.2s;
+    }
+    .remark-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .remark-input::placeholder { color: var(--muted); }
+
+    /* ===== BOOKING: COUPON ===== */
+    .coupon-row {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .coupon-row:active { background: #fafaf8; }
+    .coupon-left { display: flex; align-items: center; gap: 10px; }
+    .coupon-icon {
+      font-size: 20px;
+    }
+    .coupon-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--secondary);
+    }
+    .coupon-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .coupon-right { display: flex; align-items: center; gap: 6px; }
+    .coupon-value { font-size: 14px; font-weight: 700; color: var(--accent); }
+    .coupon-arrow { color: var(--muted); font-size: 16px; }
+
+    /* ===== BOOKING: PRICE DETAIL ===== */
+    .price-detail { padding: 12px 16px 16px; }
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .price-row.total {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--secondary);
+      padding-top: 10px;
+      border-top: 1px dashed var(--divider);
+      margin-top: 4px;
+    }
+    .price-row .discount { color: var(--accent); }
+    .price-row .final-price { font-size: 22px; color: var(--primary); font-weight: 700; }
+
+    /* ===== BOOKING: WORKER SELECT ===== */
+    .worker-row {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .worker-avatar-sm {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg,#FFE0CC,#FFD5B5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .worker-info-sm { flex: 1; }
+    .worker-name-sm { font-size: 13px; font-weight: 600; color: var(--secondary); }
+    .worker-exp-sm { font-size: 11px; color: var(--muted); }
+    .worker-stars-sm { font-size: 11px; color: #FFB800; }
+    .worker-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #fff;
+      transition: all 0.2s;
+    }
+    .worker-check.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* ===== BOTTOM BAR ===== */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 375px;
+      background: #fff;
+      border-top: 1px solid var(--divider);
+      padding: 10px 16px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 200;
+    }
+    .bottom-total { flex: 1; }
+    .bottom-total-label { font-size: 11px; color: var(--muted); }
+    .bottom-total-price { font-size: 22px; font-weight: 700; color: var(--primary); }
+    .bottom-total-price .small { font-size: 12px; font-weight: 400; color: var(--muted); }
+    .bottom-submit {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 23px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .bottom-submit:active { transform: scale(0.97); }
+    .bottom-submit:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ===== COUPON POPUP ===== */
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .popup-overlay.show { opacity: 1; pointer-events: all; }
+    .popup-sheet {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%) translateY(100%);
+      width: 375px;
+      background: #fff;
+      border-radius: 20px 20px 0 0;
+      z-index: 501;
+      transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+      max-height: 70vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .popup-sheet.show { transform: translateX(-50%) translateY(0); }
+    .popup-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--divider);
+      margin: 12px auto 0;
+    }
+    .popup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--divider);
+    }
+    .popup-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+    .popup-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .popup-body { overflow-y: auto; flex: 1; padding: 12px 16px 24px; }
+
+    .coupon-item {
+      background: #fff;
+      border: 1.5px solid var(--divider);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+      display: flex;
+      overflow: hidden;
+      transition: border-color 0.2s;
+      cursor: pointer;
+    }
+    .coupon-item.selected { border-color: var(--primary); }
+    .coupon-item.disabled { opacity: 0.5; }
+    .coupon-left {
+      width: 80px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 8px;
+      color: #fff;
+    }
+    .coupon-amount { font-size: 22px; font-weight: 700; }
+    .coupon-amount .u { font-size: 12px; font-weight: 400; }
+    .coupon-limit { font-size: 10px; opacity: 0.85; margin-top: 2px; }
+    .coupon-right { flex: 1; padding: 12px 12px; }
+    .coupon-name { font-size: 13px; font-weight: 600; color: var(--secondary); margin-bottom: 4px; }
+    .coupon-exp { font-size: 11px; color: var(--muted); }
+    .coupon-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--divider);
+      margin: auto 12px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+      color: #fff;
+      align-self: center;
+      transition: all 0.2s;
+    }
+    .coupon-check.selected { background: var(--primary); border-color: var(--primary); }
+    .coupon-use-btn {
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 4px;
+    }
+
+    /* ===== ORDER TRACKING PAGE ===== */
+    .track-status-header {
+      background: linear-gradient(165deg, #FF9A5C, #FF7C3A);
+      padding: 24px 20px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .track-status-header::before {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+    }
+    .track-status-icon {
+      font-size: 48px;
+      margin-bottom: 8px;
+    }
+    .track-status-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .track-status-sub {
+      font-size: 13px;
+      color: rgba(255,255,255,0.85);
+    }
+    .track-countdown {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      margin-top: 10px;
+      font-weight: 500;
+    }
+
+    /* Map Section */
+    .map-section {
+      background: var(--surface);
+      margin: -16px 16px 0;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      overflow: hidden;
+      position: relative;
+      z-index: 2;
+    }
+    .map-placeholder {
+      height: 180px;
+      background: linear-gradient(135deg, #E8F5E9, #C8E6C9, #A5D6A7);
+      position: relative;
+      overflow: hidden;
+    }
+    .map-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,150,80,0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,150,80,0.1) 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+    .map-route {
+      position: absolute;
+      top: 50%;
+      left: 20%;
+      width: 60%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 2px;
+      transform: translateY(-50%);
+    }
+    .map-route::before, .map-route::after {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .map-route::before {
+      left: -6px;
+      background: var(--primary);
+    }
+    .map-route::after {
+      right: -6px;
+      background: var(--accent);
+    }
+    .map-dot-worker {
+      position: absolute;
+      top: 45%;
+      left: 35%;
+      width: 32px;
+      height: 32px;
+      background: var(--primary);
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      animation: workerPulse 2s ease-in-out infinite;
+    }
+    @keyframes workerPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255,140,66,0.4); }
+      50% { box-shadow: 0 0 0 12px rgba(255,140,66,0); }
+    }
+    .map-dot-dest {
+      position: absolute;
+      top: 45%;
+      right: 25%;
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+    .map-info-bar {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      border-top: 1px solid var(--divider);
+      gap: 12px;
+    }
+    .map-info-worker {
+      flex: 1;
+    }
+    .map-info-name { font-size: 13px; font-weight: 600; color: var(--secondary); }
+    .map-info-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .map-distance {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: right;
+    }
+    .map-distance-label { font-size: 10px; color: var(--muted); font-weight: 400; }
+    .map-contact-btns {
+      display: flex;
+      gap: 8px;
+      margin-left: 8px;
+    }
+    .map-contact-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .map-contact-btn:active { transform: scale(0.9); }
+    .map-contact-btn.call { background: var(--primary); color: #fff; }
+    .map-contact-btn.msg { background: #E8F5E9; }
+
+    /* Timeline */
+    .timeline-section { margin: 0 16px; }
+    .timeline-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--secondary);
+      padding: 16px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .timeline { position: relative; padding-left: 20px; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: var(--divider);
+    }
+    .timeline-item {
+      position: relative;
+      padding-bottom: 20px;
+    }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-dot {
+      position: absolute;
+      left: -20px;
+      top: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--divider);
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      color: #fff;
+    }
+    .timeline-item.done .timeline-dot { background: var(--accent); }
+    .timeline-item.active .timeline-dot {
+      background: var(--primary);
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255,140,66,0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(255,140,66,0); }
+    }
+    .timeline-item.pending .timeline-dot { background: var(--divider); }
+    .timeline-time {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .timeline-event {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--secondary);
+    }
+    .timeline-item.pending .timeline-event { color: var(--muted); font-weight: 500; }
+    .timeline-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .timeline-item.active .timeline-event { color: var(--primary); }
+
+    /* Worker Card in Track */
+    .worker-card {
+      background: var(--surface);
+      margin: 12px 16px;
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .worker-card-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg,#FFE0CC,#FFD5B5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+      border: 2px solid var(--primary-light);
+    }
+    .worker-card-info { flex: 1; }
+    .worker-card-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 3px;
+    }
+    .worker-card-exp { font-size: 11px; color: var(--muted); }
+    .worker-card-stars { color: #FFB800; font-size: 12px; margin-top: 2px; }
+    .worker-card-actions { display: flex; gap: 8px; }
+    .wc-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .wc-btn:active { transform: scale(0.9); }
+    .wc-btn.call { background: rgba(255,140,66,0.1); }
+    .wc-btn.msg { background: #E8F5E9; }
+
+    /* Order Info Card */
+    .order-info-card {
+      background: var(--surface);
+      margin: 12px 16px;
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .order-info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      font-size: 13px;
+    }
+    .order-info-row:not(:last-child) { border-bottom: 1px solid var(--divider); }
+    .order-info-label { color: var(--muted); }
+    .order-info-value { color: var(--secondary); font-weight: 500; text-align: right; }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      background: rgba(0,0,0,0.72);
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 500;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: 280px;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+    /* Success animation */
+    @keyframes successPop {
+      0% { transform: scale(0); opacity: 0; }
+      60% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .success-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      color: #fff;
+      margin: 0 auto 12px;
+      animation: successPop 0.5s ease-out;
+    }
+
+    /* Order success overlay */
+    .success-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .success-overlay.show { opacity: 1; pointer-events: all; }
+    .success-card {
+      width: 300px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 32px 24px;
+      text-align: center;
+    }
+    .success-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 8px;
+    }
+    .success-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+    .success-detail {
+      background: var(--background);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    .success-detail-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+    .success-detail-row:last-child { margin-bottom: 0; }
+    .success-detail-row .lbl { color: var(--muted); }
+    .success-detail-row .val { color: var(--secondary); font-weight: 600; }
+    .success-btns { display: flex; gap: 10px; }
+    .success-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.15s;
+    }
+    .success-btn:active { transform: scale(0.97); }
+    .success-btn-outline { background: var(--divider); color: var(--secondary); }
+    .success-btn-primary { background: var(--primary); color: #fff; }
+  </style>
+</head>
+<body>
+<div class="phone-frame" id="app">
+
+  <!-- ===== TOP NAV ===== -->
+  <div class="top-nav">
+    <button class="back-btn" onclick="history.back()">←</button>
+    <span class="nav-title" id="nav-title">预约服务</span>
+    <span class="nav-right" onclick="showToast('保存草稿')">保存</span>
+  </div>
+
+  <!-- PAGE TABS -->
+  <div class="page-tabs">
+    <button class="page-tab active" onclick="switchMainTab('booking', this)">📅 预约下单</button>
+    <button class="page-tab" onclick="switchMainTab('tracking', this)">📍 订单跟踪</button>
+  </div>
+
+  <!-- ===== BOOKING PAGE ===== -->
+  <div class="page active" id="page-booking">
+    <div class="scroll-area" id="booking-scroll">
+
+      <!-- Service Preview -->
+      <div class="section" style="margin-top: 12px;">
+        <div class="section-title">🧹 已选服务</div>
+        <div class="service-preview">
+          <div class="service-thumb">🧹</div>
+          <div class="service-meta">
+            <div class="service-name">全屋深度保洁 · 4小时精洗</div>
+            <div class="service-price-row">
+              <span class="service-price num">¥189</span>
+              <span class="service-price-origin num">¥236</span>
+            </div>
+            <div class="service-tags">
+              <span class="service-tag">✓ 上门服务</span>
+              <span class="service-tag">✓ 90天质保</span>
+            </div>
+          </div>
+          <div class="service-change" onclick="showToast('切换服务')">更换 ›</div>
+        </div>
+      </div>
+
+      <!-- Spec Selector -->
+      <div class="section">
+        <div class="section-title">📐 服务规格</div>
+        <div class="spec-section">
+          <div class="spec-label">服务时长</div>
+          <div class="spec-options" id="spec-hours">
+            <div class="spec-opt selected" onclick="selectSpec(this, '2h', 99)">2小时 <span class="spec-price">¥99</span></div>
+            <div class="spec-opt" onclick="selectSpec(this, '4h', 189)">4小时 <span class="spec-price">¥189</span></div>
+            <div class="spec-opt" onclick="selectSpec(this, '6h', 269)">6小时 <span class="spec-price">¥269</span></div>
+          </div>
+        </div>
+        <div class="spec-section" style="padding-top:0">
+          <div class="spec-label">服务面积</div>
+          <div class="spec-options" id="spec-area">
+            <div class="spec-opt selected" onclick="selectArea(this, '<80㎡', 0)">< 80㎡</div>
+            <div class="spec-opt" onclick="selectArea(this, '80-120㎡', 30)">80-120㎡ <span class="spec-price">+¥30</span></div>
+            <div class="spec-opt" onclick="selectArea(this, '>120㎡', 60)">> 120㎡ <span class="spec-price">+¥60</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Date Picker -->
+      <div class="section">
+        <div class="section-title">📅 选择日期 <span class="required">*</span></div>
+        <div class="date-picker-wrap">
+          <div class="date-nav">
+            <div class="date-nav-title" id="date-month-label">2026年4月</div>
+            <div class="date-nav-btns">
+              <button class="date-nav-btn" onclick="prevMonth()">‹</button>
+              <button class="date-nav-btn" onclick="nextMonth()">›</button>
+            </div>
+          </div>
+          <div class="date-grid" id="date-grid">
+            <div class="date-day-label">日</div>
+            <div class="date-day-label">一</div>
+            <div class="date-day-label">二</div>
+            <div class="date-day-label">三</div>
+            <div class="date-day-label">四</div>
+            <div class="date-day-label">五</div>
+            <div class="date-day-label">六</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Time Slots -->
+      <div class="section">
+        <div class="section-title">⏰ 选择时段 <span class="required">*</span></div>
+        <div class="time-section">
+          <div class="time-label">上午时段</div>
+          <div class="time-grid" id="time-am">
+            <div class="time-slot available" onclick="selectTime(this, '08:00')">
+              <div class="time-main">08:00</div>
+              <div class="time-sub">可预约</div>
+            </div>
+            <div class="time-slot available" onclick="selectTime(this, '09:00')">
+              <div class="time-main">09:00</div>
+              <div class="time-sub">可预约</div>
+            </div>
+            <div class="time-slot booked" onclick="showToast('该时段已约满')">
+              <div class="time-main">10:00</div>
+              <div class="time-sub">已约满</div>
+            </div>
+            <div class="time-slot available" onclick="selectTime(this, '11:00')">
+              <div class="time-main">11:00</div>
+              <div class="time-sub">可预约</div>
+            </div>
+          </div>
+          <div class="time-label" style="margin-top:12px">下午时段</div>
+          <div class="time-grid" id="time-pm">
+            <div class="time-slot available" onclick="selectTime(this, '14:00')">
+              <div class="time-main">14:00</div>
+              <div class="time-sub">可预约</div>
+            </div>
+            <div class="time-slot available" onclick="selectTime(this, '15:00')">
+              <div class="time-main">15:00</div>
+              <div class="time-sub">可预约</div>
+            </div>
+            <div class="time-slot available" onclick="selectTime(this, '16:00')">
+              <div class="time-main">16:00</div>
+              <div class="time-sub">可预约</div>
+            </div>
+            <div class="time-slot booked" onclick="showToast('该时段已约满')">
+              <div class="time-main">17:00</div>
+              <div class="time-sub">已约满</div>
+            </div>
+            <div class="time-slot available" onclick="selectTime(this, '18:00')">
+              <div class="time-main">18:00</div>
+              <div class="time-sub">可预约</div>
+            </div>
+            <div class="time-slot available" onclick="selectTime(this, '19:00')">
+              <div class="time-main">19:00</div>
+              <div class="time-sub">可预约</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Address -->
+      <div class="section">
+        <div class="section-title">📍 服务地址 <span class="required">*</span></div>
+        <div class="address-card" onclick="showToast('地址管理开发中')">
+          <div class="address-icon-wrap">🏠</div>
+          <div class="address-info">
+            <div class="address-name">
+              <span class="address-default-badge">默认</span>龙湖天街·江陵路站
+            </div>
+            <div class="address-detail">浙江省杭州市滨江区江陵路88号龙湖天街3号楼1502室</div>
+          </div>
+          <div class="address-arrow">›</div>
+        </div>
+      </div>
+
+      <!-- Preferred Worker -->
+      <div class="section">
+        <div class="section-title">👤 指定师傅（选填）</div>
+        <div class="worker-row" onclick="toggleWorker(this)">
+          <div class="worker-avatar-sm">🧑‍🔧</div>
+          <div class="worker-info-sm">
+            <div class="worker-name-sm">李建国 · 金牌师傅</div>
+            <div class="worker-exp-sm">从业8年 · 服务2,340单</div>
+            <div class="worker-stars-sm">★★★★★ 4.9分</div>
+          </div>
+          <div class="worker-check" id="worker-check">✓</div>
+        </div>
+        <div style="padding: 0 16px 12px; font-size: 11px; color: var(--muted);">* 指定师傅可能因档期原因无法安排，系统将自动分配同等资质师傅</div>
+      </div>
+
+      <!-- Remark -->
+      <div class="section">
+        <div class="section-title">💬 备注信息 <span style="color:var(--muted);font-weight:400">(选填)</span></div>
+        <div class="remark-wrap">
+          <div class="remark-label">备注</div>
+          <textarea class="remark-input" id="remark-input" placeholder="如有特殊清洁需求请在此说明，如：阳台需要重点清理、有宠物等" maxlength="200"></textarea>
+        </div>
+      </div>
+
+      <!-- Coupon -->
+      <div class="section">
+        <div class="section-title">🎟 优惠券</div>
+        <div class="coupon-row" onclick="openCouponPopup()">
+          <div class="coupon-left">
+            <div class="coupon-icon">🎫</div>
+            <div>
+              <div class="coupon-text" id="coupon-selected-text">1张优惠券可用</div>
+              <div class="coupon-sub" id="coupon-selected-sub">满100减20 · 有效期至4月30日</div>
+            </div>
+          </div>
+          <div class="coupon-right">
+            <div class="coupon-value num" id="coupon-amount">-¥20</div>
+            <div class="coupon-arrow">›</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Price Detail -->
+      <div class="section">
+        <div class="section-title">💰 价格明细</div>
+        <div class="price-detail" id="price-detail">
+          <div class="price-row"><span>基础服务费</span><span class="num" id="price-base">¥189</span></div>
+          <div class="price-row"><span>面积附加费</span><span class="num" id="price-area">¥0</span></div>
+          <div class="price-row"><span>指定师傅费</span><span class="num" id="price-worker">¥0</span></div>
+          <div class="price-row"><span>优惠券</span><span class="discount num" id="price-coupon">-¥20</span></div>
+          <div class="price-row total">
+            <span>实付款</span>
+            <span class="final-price num" id="price-total">¥169</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="height: 20px;"></div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="bottom-bar" id="booking-bar">
+      <div class="bottom-total">
+        <div class="bottom-total-label">实付款</div>
+        <div class="bottom-total-price num" id="bottom-price">¥169 <span class="small">已优惠¥20</span></div>
+      </div>
+      <button class="bottom-submit" id="submit-btn" onclick="submitBooking()">确认预约</button>
+    </div>
+  </div>
+
+  <!-- ===== ORDER TRACKING PAGE ===== -->
+  <div class="page" id="page-tracking">
+    <div class="scroll-area-full" id="tracking-scroll">
+
+      <!-- Status Header -->
+      <div class="track-status-header">
+        <div class="track-status-icon">🚗</div>
+        <div class="track-status-title">师傅正在前往</div>
+        <div class="track-status-sub">预计 14:30 到达 · 距离您约 2.3km</div>
+        <div class="track-countdown">
+          <span>⏱</span>
+          <span>预计 <strong>23分钟</strong> 后到达</span>
+        </div>
+      </div>
+
+      <!-- Map -->
+      <div class="map-section">
+        <div class="map-placeholder">
+          <div class="map-grid"></div>
+          <div class="map-route"></div>
+          <div class="map-dot-worker">🧑‍🔧</div>
+          <div class="map-dot-dest">🏠</div>
+        </div>
+        <div class="map-info-bar">
+          <div class="map-info-worker">
+            <div class="map-info-name">李建国师傅 · 正在赶来</div>
+            <div class="map-info-sub">浙A·D8923 · 白色面包车 · 距您2.3km</div>
+          </div>
+          <div class="map-distance">
+            <div class="num">2.3km</div>
+            <div class="map-distance-label">距离</div>
+          </div>
+          <div class="map-contact-btns">
+            <button class="map-contact-btn msg" onclick="showToast('已发送消息')">💬</button>
+            <button class="map-contact-btn call" onclick="showToast('拨打电话')">📞</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="timeline-section">
+        <div class="timeline-title">📋 服务进度</div>
+        <div class="timeline">
+          <div class="timeline-item done">
+            <div class="timeline-dot">✓</div>
+            <div class="timeline-time">04-17 14:00</div>
+            <div class="timeline-event">订单已确认</div>
+            <div class="timeline-desc">系统已分配李建国师傅，师傅已接单</div>
+          </div>
+          <div class="timeline-item active">
+            <div class="timeline-dot">●</div>
+            <div class="timeline-time">04-17 14:07</div>
+            <div class="timeline-event">师傅出发前往</div>
+            <div class="timeline-desc">李建国师傅已从上一服务点出发，预计14:30到达</div>
+          </div>
+          <div class="timeline-item pending">
+            <div class="timeline-dot"></div>
+            <div class="timeline-time">预计 14:30</div>
+            <div class="timeline-event">到达并开始服务</div>
+            <div class="timeline-desc">师傅到达后联系您，开始全屋深度保洁服务</div>
+          </div>
+          <div class="timeline-item pending">
+            <div class="timeline-dot"></div>
+            <div class="timeline-time">预计 18:00</div>
+            <div class="timeline-event">服务完成 · 验收</div>
+            <div class="timeline-desc">服务结束后扫码验收，满意后签字确认</div>
+          </div>
+          <div class="timeline-item pending">
+            <div class="timeline-dot"></div>
+            <div class="timeline-time">预计 18:05</div>
+            <div class="timeline-event">评价返积分</div>
+            <div class="timeline-desc">评价服务可获得50积分，可抵扣下次服务</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Worker Card -->
+      <div class="worker-card">
+        <div class="worker-card-avatar">🧑‍🔧</div>
+        <div class="worker-card-info">
+          <div class="worker-card-name">李建国 · 金牌师傅</div>
+          <div class="worker-card-exp">从业8年 · 服务2,340单 · 好评率99%</div>
+          <div class="worker-card-stars">★★★★★ <span style="color:var(--secondary);font-size:13px;">4.9分</span></div>
+        </div>
+        <div class="worker-card-actions">
+          <button class="wc-btn msg" onclick="showToast('发送消息')">💬</button>
+          <button class="wc-btn call" onclick="showToast('拨打电话')">📞</button>
+        </div>
+      </div>
+
+      <!-- Order Info -->
+      <div class="order-info-card">
+        <div class="section-title" style="padding:0 0 8px;">📝 订单信息</div>
+        <div class="order-info-row">
+          <span class="order-info-label">订单编号</span>
+          <span class="order-info-value num">#20260417001</span>
+        </div>
+        <div class="order-info-row">
+          <span class="order-info-label">服务项目</span>
+          <span class="order-info-value">全屋深度保洁</span>
+        </div>
+        <div class="order-info-row">
+          <span class="order-info-label">预约时间</span>
+          <span class="order-info-value">04-17 14:00</span>
+        </div>
+        <div class="order-info-row">
+          <span class="order-info-label">服务地址</span>
+          <span class="order-info-value" style="max-width:180px;">滨江区江陵路88号...</span>
+        </div>
+        <div class="order-info-row">
+          <span class="order-info-label">实付金额</span>
+          <span class="order-info-value" style="color:var(--primary);font-weight:700;">¥169</span>
+        </div>
+        <div class="order-info-row">
+          <span class="order-info-label">支付方式</span>
+          <span class="order-info-value">微信支付</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="padding: 8px 16px 24px; display:flex; gap:10px;">
+        <button class="success-btn success-btn-outline" style="flex:1;" onclick="showToast('取消订单')">取消订单</button>
+        <button class="success-btn success-btn-primary" style="flex:1;" onclick="showToast('联系客服')">联系客服</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== COUPON POPUP ===== -->
+  <div class="popup-overlay" id="coupon-overlay" onclick="closeCouponPopup()"></div>
+  <div class="popup-sheet" id="coupon-sheet">
+    <div class="popup-handle"></div>
+    <div class="popup-header">
+      <span class="popup-title">🎫 选择优惠券</span>
+      <div class="popup-close" onclick="closeCouponPopup()">✕</div>
+    </div>
+    <div class="popup-body">
+      <div class="coupon-item" id="coupon-1" onclick="selectCoupon('20off', 20)">
+        <div class="coupon-left">
+          <div class="coupon-amount"><span class="u">¥</span>20</div>
+          <div class="coupon-limit">满100可用</div>
+        </div>
+        <div class="coupon-right">
+          <div>
+            <div class="coupon-name">新人专享券</div>
+            <div class="coupon-exp">有效期至 2026-04-30</div>
+            <button class="coupon-use-btn" onclick="event.stopPropagation();selectCoupon('20off',20)">使用</button>
+          </div>
+          <div class="coupon-check selected" id="check-20off">✓</div>
+        </div>
+      </div>
+
+      <div class="coupon-item" id="coupon-2" onclick="selectCoupon('50off', 50)">
+        <div class="coupon-left" style="background:linear-gradient(135deg,#00B894,#00997B)">
+          <div class="coupon-amount"><span class="u">¥</span>50</div>
+          <div class="coupon-limit">满300可用</div>
+        </div>
+        <div class="coupon-right">
+          <div>
+            <div class="coupon-name">限时大额券</div>
+            <div class="coupon-exp">有效期至 2026-04-20</div>
+            <button class="coupon-use-btn" style="background:#00B894" onclick="event.stopPropagation();selectCoupon('50off',50)">使用</button>
+          </div>
+          <div class="coupon-check" id="check-50off"></div>
+        </div>
+      </div>
+
+      <div class="coupon-item disabled" id="coupon-3">
+        <div class="coupon-left" style="background:#B2BEC3">
+          <div class="coupon-amount"><span class="u">¥</span>10</div>
+          <div class="coupon-limit">满200可用</div>
+        </div>
+        <div class="coupon-right">
+          <div>
+            <div class="coupon-name">普通满减券</div>
+            <div class="coupon-exp" style="color:var(--danger)">已过期</div>
+          </div>
+          <div class="coupon-check"></div>
+        </div>
+      </div>
+
+      <div style="text-align:center; margin-top:8px;">
+        <div style="font-size:12px; color:var(--muted); cursor:pointer;" onclick="showToast('更多优惠券')">查看更多优惠券 ›</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Overlay -->
+  <div class="success-overlay" id="success-overlay">
+    <div class="success-card">
+      <div class="success-icon">✓</div>
+      <div class="success-title">预约成功！</div>
+      <div class="success-sub">师傅将在服务前2小时与您联系确认，请保持手机畅通</div>
+      <div class="success-detail">
+        <div class="success-detail-row"><span class="lbl">服务项目</span><span class="val">全屋深度保洁</span></div>
+        <div class="success-detail-row"><span class="lbl">预约时间</span><span class="val" id="success-time">04-20 09:00</span></div>
+        <div class="success-detail-row"><span class="lbl">服务地址</span><span class="val" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">龙湖天街3号楼...</span></div>
+        <div class="success-detail-row"><span class="lbl">实付金额</span><span class="val" style="color:var(--primary)">¥169</span></div>
+      </div>
+      <div class="success-btns">
+        <button class="success-btn success-btn-outline" onclick="closeSuccess()">查看订单</button>
+        <button class="success-btn success-btn-primary" onclick="goToTracking()">查看跟踪</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  // ===== PRICING STATE =====
+  let state = {
+    specHours: '4h',
+    specHoursPrice: 189,
+    areaExtra: 0,
+    workerExtra: 0,
+    selectedDate: null,
+    selectedTime: null,
+    couponDiscount: 20,
+    couponCode: '20off'
+  };
+
+  function updatePrice() {
+    const total = state.specHoursPrice + state.areaExtra + state.workerExtra - state.couponDiscount;
+    document.getElementById('price-base').textContent = '¥' + state.specHoursPrice;
+    document.getElementById('price-area').textContent = state.areaExtra > 0 ? '+¥' + state.areaExtra : '¥0';
+    document.getElementById('price-worker').textContent = state.workerExtra > 0 ? '+¥' + state.workerExtra : '¥0';
+    document.getElementById('price-coupon').textContent = '-¥' + state.couponDiscount;
+    document.getElementById('price-total').textContent = '¥' + total;
+    document.getElementById('bottom-price').innerHTML = '¥' + total + ' <span class="small">已优惠¥' + state.couponDiscount + '</span>';
+    document.getElementById('service-price') && (document.getElementById('service-price').textContent = '¥' + total);
+  }
+
+  function selectSpec(el, spec, price) {
+    document.querySelectorAll('#spec-hours .spec-opt').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+    state.specHours = spec;
+    state.specHoursPrice = price;
+    updatePrice();
+  }
+
+  function selectArea(el, area, extra) {
+    document.querySelectorAll('#spec-area .spec-opt').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+    state.areaExtra = extra;
+    updatePrice();
+  }
+
+  // ===== DATE PICKER =====
+  let currentMonth = 3; // April (0-indexed)
+  let currentYear = 2026;
+  const monthNames = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  // Disable dates: past + some future dates (simulate booking limit)
+  const disabledDates = new Set(['2026-04-18', '2026-04-19', '2026-04-25', '2026-04-26']);
+
+  function renderCalendar() {
+    document.getElementById('date-month-label').textContent = currentYear + '年' + monthNames[currentMonth];
+    const grid = document.getElementById('date-grid');
+    // Remove existing date cells
+    const existing = grid.querySelectorAll('.date-cell');
+    existing.forEach(c => c.remove());
+
+    const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const today = new Date();
+
+    // Empty cells for alignment
+    for (let i = 0; i < firstDay; i++) {
+      const empty = document.createElement('div');
+      empty.className = 'date-cell disabled';
+      grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const cell = document.createElement('div');
+      cell.className = 'date-cell';
+      const dateStr = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const isToday = d === today.getDate() && currentMonth === today.getMonth() && currentYear === today.getFullYear();
+      const isPast = new Date(dateStr) < new Date(today.toDateString());
+      const isDisabled = disabledDates.has(dateStr);
+
+      if (isToday) cell.classList.add('today');
+      if (isPast || isDisabled) {
+        cell.classList.add('disabled');
+      } else {
+        cell.classList.add('available');
+        cell.onclick = () => selectDate(cell, dateStr, d);
+      }
+      cell.textContent = d;
+      grid.appendChild(cell);
+    }
+  }
+
+  function selectDate(cell, dateStr, day) {
+    document.querySelectorAll('.date-cell').forEach(c => c.classList.remove('selected'));
+    cell.classList.add('selected');
+    state.selectedDate = { str: dateStr, day };
+  }
+
+  function prevMonth() {
+    if (currentMonth === 0) { currentMonth = 11; currentYear--; }
+    else currentMonth--;
+    renderCalendar();
+  }
+  function nextMonth() {
+    if (currentMonth === 11) { currentMonth = 0; currentYear++; }
+    else currentMonth++;
+    renderCalendar();
+  }
+
+  // ===== TIME SLOTS =====
+  function selectTime(cell, time) {
+    document.querySelectorAll('.time-slot').forEach(s => {
+      if (!s.classList.contains('booked') && !s.classList.contains('disabled')) {
+        s.classList.remove('selected');
+      }
+    });
+    cell.classList.add('selected');
+    state.selectedTime = time;
+  }
+
+  // ===== WORKER SELECT =====
+  let workerSelected = false;
+  function toggleWorker(row) {
+    workerSelected = !workerSelected;
+    const check = document.getElementById('worker-check');
+    check.classList.toggle('selected', workerSelected);
+    check.textContent = workerSelected ? '✓' : '';
+    state.workerExtra = workerSelected ? 20 : 0;
+    updatePrice();
+    showToast(workerSelected ? '已指定李建国师傅（+¥20）' : '取消指定师傅');
+  }
+
+  // ===== COUPON POPUP =====
+  function openCouponPopup() {
+    document.getElementById('coupon-overlay').classList.add('show');
+    document.getElementById('coupon-sheet').classList.add('show');
+  }
+  function closeCouponPopup() {
+    document.getElementById('coupon-overlay').classList.remove('show');
+    document.getElementById('coupon-sheet').classList.remove('show');
+  }
+  function selectCoupon(code, amount) {
+    state.couponCode = code;
+    state.couponDiscount = amount;
+
+    document.querySelectorAll('.coupon-check').forEach(c => {
+      c.classList.remove('selected');
+      c.textContent = '';
+    });
+    document.querySelectorAll('.coupon-item').forEach(i => i.classList.remove('selected'));
+
+    const check = document.getElementById('check-' + code);
+    if (check) {
+      check.classList.add('selected');
+      check.textContent = '✓';
+      check.closest('.coupon-item').classList.add('selected');
+    }
+
+    document.getElementById('coupon-amount').textContent = '-¥' + amount;
+    if (code === '20off') {
+      document.getElementById('coupon-selected-text').textContent = '新人专享券';
+      document.getElementById('coupon-selected-sub').textContent = '满100减20 · 有效期至4月30日';
+    } else if (code === '50off') {
+      document.getElementById('coupon-selected-text').textContent = '限时大额券';
+      document.getElementById('coupon-selected-sub').textContent = '满300减50 · 有效期至4月20日';
+    }
+
+    updatePrice();
+    setTimeout(closeCouponPopup, 500);
+  }
+
+  // ===== SUBMIT BOOKING =====
+  function submitBooking() {
+    if (!state.selectedDate) {
+      showToast('请选择服务日期');
+      return;
+    }
+    if (!state.selectedTime) {
+      showToast('请选择服务时段');
+      return;
+    }
+
+    const monthNamesCn = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+    const d = new Date(state.selectedDate.str);
+    document.getElementById('success-time').textContent =
+      monthNamesCn[d.getMonth()] + state.selectedDate.day + '日 ' + state.selectedTime;
+
+    document.getElementById('success-overlay').classList.add('show');
+  }
+
+  function closeSuccess() {
+    document.getElementById('success-overlay').classList.remove('show');
+  }
+
+  function goToTracking() {
+    document.getElementById('success-overlay').classList.remove('show');
+    switchMainTab('tracking', document.querySelectorAll('.page-tab')[1]);
+  }
+
+  // ===== PAGE SWITCH =====
+  function switchMainTab(tab, btn) {
+    document.querySelectorAll('.page-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('page-booking').classList.remove('active');
+    document.getElementById('page-tracking').classList.remove('active');
+    document.getElementById('page-' + tab).classList.add('active');
+    document.getElementById('nav-title').textContent = tab === 'booking' ? '预约服务' : '订单跟踪';
+    window.scrollTo(0, 0);
+  }
+
+  // ===== TOAST =====
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  // ===== INIT =====
+  renderCalendar();
+
+  // Pre-select today if available
+  const todayCell = document.querySelector('.date-cell.today');
+  if (todayCell) {
+    todayCell.click();
+  }
+
+  // Select default time 14:00
+  const defaultTime = document.querySelector('.time-slot.available');
+  if (defaultTime) defaultTime.click();
+</script>
+</body>
+</html>

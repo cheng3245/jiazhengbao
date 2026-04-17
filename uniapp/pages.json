@@ -1,0 +1,69 @@
+{
+  "pages": [
+    {
+      "path": "pages/home/index",
+      "style": { "navigationBarTitleText": "家政宝", "navigationStyle": "custom" }
+    },
+    {
+      "path": "pages/mall/index",
+      "style": { "navigationBarTitleText": "商城" }
+    },
+    {
+      "path": "pages/showcase/index",
+      "style": { "navigationBarTitleText": "买家秀" }
+    },
+    {
+      "path": "pages/orders/index",
+      "style": { "navigationBarTitleText": "我的订单" }
+    },
+    {
+      "path": "pages/mine/index",
+      "style": { "navigationBarTitleText": "我的" }
+    }
+  ],
+  "subPackages": [
+    {
+      "pages": [
+        { "path": "pages/service/index",           "style": { "navigationBarTitleText": "服务详情", "navigationStyle": "custom" } },
+        { "path": "pages/booking/index",            "style": { "navigationBarTitleText": "确认预约", "navigationStyle": "custom" } },
+        { "path": "pages/order-tracking/index",     "style": { "navigationBarTitleText": "订单跟踪", "navigationStyle": "custom" } },
+        { "path": "pages/mall/product",             "style": { "navigationBarTitleText": "商品详情", "navigationStyle": "custom" } },
+        { "path": "pages/mall/cart",                "style": { "navigationBarTitleText": "购物车" } },
+        { "path": "pages/showcase/detail",          "style": { "navigationBarTitleText": "买家秀", "navigationStyle": "custom" } },
+        { "path": "pages/showcase/publish",          "style": { "navigationBarTitleText": "发布买家秀", "navigationStyle": "custom" } },
+        { "path": "pages/mine/address",              "style": { "navigationBarTitleText": "地址管理" } },
+        { "path": "pages/mine/address-edit",         "style": { "navigationBarTitleText": "编辑地址" } },
+        { "path": "pages/search/index",              "style": { "navigationBarTitleText": "搜索", "navigationStyle": "custom" } },
+        { "path": "pages/mine/message",              "style": { "navigationBarTitleText": "消息通知" } },
+        { "path": "pages/mine/rate",                 "style": { "navigationBarTitleText": "服务评价", "navigationStyle": "custom" } },
+        { "path": "pages/mine/vip",                  "style": { "navigationBarTitleText": "会员中心", "navigationStyle": "custom" } },
+        { "path": "pages/mine/about",                 "style": { "navigationBarTitleText": "关于我们" } },
+        { "path": "pages/mine/invoice",               "style": { "navigationBarTitleText": "发票管理" } },
+        { "path": "pages/mine/favorites",             "style": { "navigationBarTitleText": "我的收藏" } },
+        { "path": "pages/mine/distribution/index",    "style": { "navigationBarTitleText": "推广中心", "navigationStyle": "custom" } },
+        { "path": "pages/mine/distribution/records",   "style": { "navigationBarTitleText": "佣金明细" } },
+        { "path": "pages/mine/distribution/withdraw",  "style": { "navigationBarTitleText": "佣金提现" } },
+        { "path": "pages/mine/distribution/poster",    "style": { "navigationBarTitleText": "邀请海报", "navigationStyle": "custom" } }
+      ]
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "家政宝",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "backgroundColor": "#FFF9F5"
+  },
+  "tabBar": {
+    "color": "#B2BEC3",
+    "selectedColor": "#FF8C42",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/home/index",      "text": "首页" },
+      { "pagePath": "pages/mall/index",       "text": "商城" },
+      { "pagePath": "pages/showcase/index",   "text": "买家秀" },
+      { "pagePath": "pages/orders/index",     "text": "订单" },
+      { "pagePath": "pages/mine/index",       "text": "我的" }
+    ]
+  }
+}

@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>家政宝 · 品质生活管家</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #FF8C42;
+      --primary-light: #FFB380;
+      --primary-dark: #E6732A;
+      --secondary: #2D3436;
+      --accent: #00B894;
+      --background: #FFF9F5;
+      --surface: #FFFFFF;
+      --muted: #B2BEC3;
+      --divider: #F0EBE7;
+      --danger: #E17055;
+      --blue: #0984E3;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 20px rgba(0,0,0,0.10);
+      --shadow-lg: 0 8px 40px rgba(0,0,0,0.14);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+    }
+    html, body {
+      font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
+      background: #F5F0EB;
+      color: var(--secondary);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    body { min-height: 100vh; }
+    .num { font-family: 'Poppins', sans-serif; }
+
+    /* ===== PHONE FRAME ===== */
+    .phone-frame {
+      width: 375px;
+      min-height: 100vh;
+      background: var(--background);
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* ===== STATUS BAR ===== */
+    .status-bar {
+      height: 44px;
+      padding: 12px 24px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      background: transparent;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .status-bar .time { color: #fff; }
+    .status-bar .icons { display: flex; gap: 4px; color: #fff; }
+
+    /* ===== NAV BAR ===== */
+    .nav-bar {
+      height: 44px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      transition: background 0.3s;
+    }
+    .nav-bar.scrolled {
+      background: var(--primary);
+    }
+    .nav-bar.scrolled .nav-title { color: #fff; }
+    .nav-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #fff;
+      transition: color 0.3s;
+    }
+
+    /* ===== PAGE: HOME ===== */
+    .page-home { display: none; }
+    .page-home.active { display: block; }
+
+    /* Home Header */
+    .home-header {
+      background: linear-gradient(165deg, #FF9A5C 0%, #FF7C3A 60%, #FF6B2B 100%);
+      padding: 0 16px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .home-header::before {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+    }
+    .home-header::after {
+      content: '';
+      position: absolute;
+      bottom: -80px;
+      left: -40px;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+    }
+    .header-top {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 2;
+    }
+    .location {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .location-icon {
+      width: 16px;
+      height: 16px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-action-btn {
+      width: 32px;
+      height: 32px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+    .notif-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 8px;
+      height: 8px;
+      background: #FF3B3B;
+      border-radius: 50%;
+      border: 2px solid #FF9A5C;
+    }
+    .header-search {
+      margin-top: 12px;
+      position: relative;
+      z-index: 2;
+    }
+    .search-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+      cursor: pointer;
+    }
+    .search-box svg { color: var(--muted); flex-shrink: 0; }
+    .search-box span {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Banner */
+    .banner-section { padding: 16px 16px 0; }
+    .banner-card {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+      height: 160px;
+      cursor: pointer;
+    }
+    .banner-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .banner-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,107,43,0.85) 0%, rgba(255,80,50,0.6) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px 24px;
+    }
+    .banner-tag {
+      background: rgba(255,255,255,0.25);
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      display: inline-block;
+      width: fit-content;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    .banner-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+    }
+    .banner-sub {
+      font-size: 12px;
+      color: rgba(255,255,255,0.85);
+      margin-top: 4px;
+    }
+    .banner-dots {
+      position: absolute;
+      bottom: 10px;
+      right: 16px;
+      display: flex;
+      gap: 5px;
+    }
+    .banner-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.5);
+    }
+    .banner-dot.active {
+      background: #fff;
+      width: 18px;
+      border-radius: 3px;
+    }
+
+    /* Service Category Grid */
+    .category-section { padding: 20px 16px 0; }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+    .section-more {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .category-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: var(--shadow-sm);
+    }
+    .category-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .category-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      margin: 0 auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    .category-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--secondary);
+      margin-bottom: 2px;
+    }
+    .category-count {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* Popular Services */
+    .popular-section { padding: 20px 0 0; }
+    .popular-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 0 16px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      scroll-snap-type: x mandatory;
+    }
+    .popular-scroll::-webkit-scrollbar { display: none; }
+    .popular-card {
+      min-width: 160px;
+      max-width: 160px;
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      scroll-snap-align: start;
+    }
+    .popular-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+    .popular-img {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      background: linear-gradient(135deg, #FFE8D6, #FFD5B5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+    }
+    .popular-info {
+      padding: 10px 10px 12px;
+    }
+    .popular-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--secondary);
+      line-height: 1.3;
+      margin-bottom: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .popular-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .popular-price {
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .popular-price .unit { font-size: 10px; font-weight: 400; color: var(--muted); }
+    .popular-sold {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* Masters Row */
+    .masters-section { padding: 20px 0 0; }
+    .masters-scroll {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 0 16px;
+      scrollbar-width: none;
+    }
+    .masters-scroll::-webkit-scrollbar { display: none; }
+    .master-item {
+      text-align: center;
+      min-width: 64px;
+      cursor: pointer;
+    }
+    .master-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      overflow: hidden;
+      margin: 0 auto 6px;
+      border: 2px solid var(--primary-light);
+      background: linear-gradient(135deg, #FFE0CC, #FFCDB2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .master-name {
+      font-size: 11px;
+      color: var(--secondary);
+      font-weight: 500;
+    }
+    .master-stars {
+      font-size: 10px;
+      color: #FFB800;
+      margin-top: 2px;
+    }
+
+    /* Promo Banner */
+    .promo-banner {
+      margin: 20px 16px 0;
+      background: linear-gradient(135deg, #FF8C42, #FF6B35);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .promo-banner::before {
+      content: '';
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+    }
+    .promo-text h4 {
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .promo-text p {
+      color: rgba(255,255,255,0.85);
+      font-size: 12px;
+    }
+    .promo-btn {
+      background: #fff;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      border: none;
+      white-space: nowrap;
+      transition: transform 0.15s;
+    }
+    .promo-btn:active { transform: scale(0.95); }
+
+    /* Home Bottom Padding */
+    .home-bottom-pad { height: 80px; }
+
+    /* ===== TAB BAR ===== */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 375px;
+      height: 70px;
+      background: #fff;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-around;
+      padding-top: 8px;
+      border-top: 1px solid var(--divider);
+      z-index: 200;
+      box-shadow: 0 -2px 12px rgba(0,0,0,0.05);
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 16px;
+      transition: transform 0.15s;
+    }
+    .tab-item:active { transform: scale(0.92); }
+    .tab-icon { font-size: 22px; line-height: 1; }
+    .tab-label {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .tab-item.active .tab-label { color: var(--primary); }
+    .tab-item.active .tab-icon { }
+    .tab-badge {
+      position: absolute;
+      top: 2px;
+      right: 10px;
+      background: #FF3B3B;
+      color: #fff;
+      font-size: 9px;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      padding: 0 4px;
+    }
+
+    /* ===== PAGE: SERVICE DETAIL ===== */
+    .page-detail { display: none; }
+    .page-detail.active { display: block; }
+    .detail-cover {
+      height: 260px;
+      position: relative;
+      overflow: hidden;
+    }
+    .detail-cover-bg {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(160deg, #FFE0CC 0%, #FFDAB3 50%, #FFD5B5 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 80px;
+    }
+    .detail-cover-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.3), transparent 60%);
+    }
+    .detail-cover-actions {
+      position: absolute;
+      top: 52px;
+      right: 16px;
+      display: flex;
+      gap: 10px;
+    }
+    .cover-btn {
+      width: 36px;
+      height: 36px;
+      background: rgba(255,255,255,0.9);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .cover-btn:active { transform: scale(0.9); }
+    .detail-body {
+      background: var(--background);
+      border-radius: 20px 20px 0 0;
+      margin-top: -20px;
+      position: relative;
+      padding: 24px 16px 120px;
+    }
+    .detail-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .detail-price {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .detail-price-origin {
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+    .detail-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--secondary);
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .detail-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+    .detail-tag {
+      background: rgba(255,140,66,0.1);
+      color: var(--primary);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+    .detail-divider {
+      height: 1px;
+      background: var(--divider);
+      margin: 16px 0;
+    }
+    .detail-section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 12px;
+    }
+    .detail-worker {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .worker-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FFE0CC, #FFCDB2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .worker-info { flex: 1; }
+    .worker-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--secondary);
+    }
+    .worker-exp {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .worker-tags {
+      display: flex;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .worker-tag {
+      background: #E8F5E9;
+      color: var(--accent);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .worker-score {
+      text-align: right;
+    }
+    .worker-stars {
+      color: #FFB800;
+      font-size: 13px;
+    }
+    .worker-rating {
+      font-size: 12px;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .detail-desc {
+      font-size: 14px;
+      color: #636E72;
+      line-height: 1.8;
+    }
+    .detail-process {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .process-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .process-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .process-text {
+      flex: 1;
+    }
+    .process-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--secondary);
+      margin-bottom: 2px;
+    }
+    .process-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    /* Detail Bottom Bar */
+    .detail-bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 375px;
+      background: #fff;
+      border-top: 1px solid var(--divider);
+      padding: 10px 16px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 200;
+    }
+    .detail-action-btn {
+      flex: 1;
+      height: 46px;
+      border-radius: 23px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .detail-action-btn:active { transform: scale(0.97); }
+    .btn-fav {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      flex-shrink: 0;
+      border: none;
+    }
+    .btn-book {
+      flex: 2;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+    }
+
+    /* ===== PAGE: ORDERS ===== */
+    .page-orders { display: none; padding-bottom: 80px; }
+    .page-orders.active { display: block; }
+    .orders-tabs {
+      display: flex;
+      background: #fff;
+      border-bottom: 1px solid var(--divider);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .orders-tab {
+      flex: 1;
+      text-align: center;
+      padding: 14px 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s;
+    }
+    .orders-tab.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .orders-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+    .order-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      margin: 12px 16px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .order-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--secondary);
+    }
+    .order-status {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .order-status.pending { background: #FFF3E0; color: var(--primary); }
+    .order-status.active { background: #E3F2FD; color: var(--blue); }
+    .order-status.done { background: #E8F5E9; color: var(--accent); }
+    .order-status.cancelled { background: #F5F5F5; color: var(--muted); }
+    .order-body {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .order-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #FFE0CC, #FFD5B5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+    .order-info { flex: 1; }
+    .order-service { font-size: 13px; color: var(--secondary); font-weight: 500; margin-bottom: 4px; }
+    .order-meta { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+    .order-meta span { margin-right: 12px; }
+    .order-price {
+      text-align: right;
+    }
+    .order-price-num {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .order-price-label { font-size: 10px; color: var(--muted); }
+    .order-divider { height: 1px; background: var(--divider); margin: 10px 0; }
+    .order-bottom {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .order-btn {
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s;
+    }
+    .order-btn:active { transform: scale(0.95); }
+    .order-btn-outline {
+      background: transparent;
+      border: 1px solid var(--divider);
+      color: var(--muted);
+    }
+    .order-btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* ===== PAGE: MINE ===== */
+    .page-mine { display: none; }
+    .page-mine.active { display: block; padding-bottom: 80px; }
+    .mine-header {
+      background: linear-gradient(165deg, #FF9A5C, #FF7C3A);
+      padding: 20px 16px 30px;
+      position: relative;
+      overflow: hidden;
+    }
+    .mine-header::before {
+      content: '';
+      position: absolute;
+      top: -80px;
+      right: -80px;
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+    }
+    .mine-profile {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      z-index: 2;
+    }
+    .mine-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      border: 2px solid rgba(255,255,255,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      flex-shrink: 0;
+    }
+    .mine-info h2 {
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .mine-vip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255,215,0,0.3);
+      color: #FFE066;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .mine-stats {
+      display: flex;
+      background: #fff;
+      border-radius: var(--radius-md);
+      margin: -16px 16px 0;
+      padding: 16px;
+      position: relative;
+      z-index: 3;
+      box-shadow: var(--shadow-md);
+    }
+    .mine-stat {
+      flex: 1;
+      text-align: center;
+    }
+    .mine-stat:not(:last-child) {
+      border-right: 1px solid var(--divider);
+    }
+    .mine-stat-num {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .mine-stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .mine-menu {
+      margin: 16px;
+    }
+    .mine-menu-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--secondary);
+      padding: 0 4px;
+      margin-bottom: 10px;
+    }
+    .mine-menu-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .mine-menu-item {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px 4px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s;
+    }
+    .mine-menu-item:active { transform: scale(0.95); }
+    .mine-menu-icon {
+      font-size: 24px;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .mine-menu-label {
+      font-size: 11px;
+      color: var(--secondary);
+      font-weight: 500;
+    }
+
+    /* ===== PAGE: BOOKING ===== */
+    .page-booking { display: none; }
+    .page-booking.active { display: block; padding-bottom: 90px; }
+    .booking-section {
+      background: var(--surface);
+      margin: 12px 16px;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .booking-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .booking-section-title span { color: var(--danger); }
+    .booking-service-preview {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .booking-thumb {
+      width: 70px;
+      height: 70px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #FFE0CC, #FFD5B5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      flex-shrink: 0;
+    }
+    .booking-thumb-info { flex: 1; }
+    .booking-thumb-name { font-size: 14px; font-weight: 600; color: var(--secondary); margin-bottom: 4px; }
+    .booking-thumb-price { font-size: 16px; font-weight: 700; color: var(--primary); }
+    .booking-thumb-unit { font-size: 11px; color: var(--muted); font-weight: 400; }
+    .booking-field {
+      display: flex;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--divider);
+    }
+    .booking-field:last-child { border-bottom: none; }
+    .booking-field-label {
+      font-size: 14px;
+      color: var(--secondary);
+      font-weight: 500;
+      width: 80px;
+      flex-shrink: 0;
+    }
+    .booking-field-value {
+      flex: 1;
+      font-size: 14px;
+      color: var(--secondary);
+      text-align: right;
+      cursor: pointer;
+    }
+    .booking-field-arrow {
+      color: var(--muted);
+      margin-left: 6px;
+      font-size: 12px;
+    }
+    .booking-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      color: var(--secondary);
+      background: transparent;
+      font-family: inherit;
+    }
+    .booking-price-summary {
+      padding: 16px 0 0;
+    }
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .price-row:last-child {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 0;
+    }
+    .price-row .discount { color: var(--accent); }
+    .booking-bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 375px;
+      background: #fff;
+      border-top: 1px solid var(--divider);
+      padding: 10px 16px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 200;
+    }
+    .booking-total {
+      flex: 1;
+    }
+    .booking-total-label { font-size: 11px; color: var(--muted); }
+    .booking-total-price { font-size: 20px; font-weight: 700; color: var(--primary); }
+    .booking-submit {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 23px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .booking-submit:active { transform: scale(0.97); }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeUp 0.4s ease-out forwards;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .pulse { animation: pulse 2s ease-in-out infinite; }
+
+    /* ===== PAGE SWITCH ===== */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ===== BACK BTN ===== */
+    .back-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: absolute;
+      top: 52px;
+      left: 16px;
+      z-index: 10;
+      color: #fff;
+      font-size: 16px;
+      transition: background 0.2s;
+    }
+    .back-btn:active { background: rgba(255,255,255,0.35); }
+
+    /* Scrollable area */
+    .scroll-area {
+      overflow-y: auto;
+      height: calc(100vh - 44px);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      background: rgba(0,0,0,0.75);
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== PHONE FRAME ===== -->
+<div class="phone-frame" id="app">
+
+  <!-- ===== HOME PAGE ===== -->
+  <div class="page page-home active" id="page-home">
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <div class="icons">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 0 0-6 0zm-4-4l2 2a7.074 7.074 0 0 1 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+      </div>
+    </div>
+    <div class="home-header" id="home-header">
+      <div class="header-top">
+        <div class="location">
+          <svg class="location-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+          <span>杭州·西湖区</span>
+        </div>
+        <div class="header-actions">
+          <div class="header-action-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </div>
+          <div class="header-action-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            <div class="notif-dot"></div>
+          </div>
+        </div>
+      </div>
+      <div class="header-search">
+        <div class="search-box" onclick="showToast('搜索功能开发中')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 0 0 1.48-5.34c-.47-2.78-2.79-5-5.59-5.34a6.505 6.505 0 0 0-7.27 7.27c.34 2.8 2.56 5.12 5.34 5.59a6.5 6.5 0 0 0 5.34-1.48l.27.28v.79l4.25 4.25c.41.41 1.08.41 1.49 0 .41-.41.41-1.08 0-1.49L15.5 14zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <span>搜索保洁/保姆/清洗...</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-area" id="home-scroll">
+      <!-- Banner -->
+      <div class="banner-section">
+        <div class="banner-card" onclick="showPage('detail')">
+          <div class="banner-overlay">
+            <div class="banner-tag">限时特惠</div>
+            <div class="banner-title">春季大促<br>全场服务8折起</div>
+            <div class="banner-sub">专业团队 · 上门服务 · 售后保障</div>
+          </div>
+          <div class="banner-dots">
+            <div class="banner-dot active"></div>
+            <div class="banner-dot"></div>
+            <div class="banner-dot"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category -->
+      <div class="category-section">
+        <div class="section-header">
+          <span class="section-title">热门服务</span>
+          <span class="section-more" onclick="showToast('更多分类')">全部服务 →</span>
+        </div>
+        <div class="category-grid">
+          <div class="category-card" onclick="showToast('日常保洁')">
+            <div class="category-icon" style="background:#FFF3E0">🧹</div>
+            <div class="category-name">日常保洁</div>
+            <div class="category-count">326单/月</div>
+          </div>
+          <div class="category-card" onclick="showToast('月嫂育儿')">
+            <div class="category-icon" style="background:#E8F5E9">👶</div>
+            <div class="category-name">月嫂育儿</div>
+            <div class="category-count">198单/月</div>
+          </div>
+          <div class="category-card" onclick="showToast('老人陪护')">
+            <div class="category-icon" style="background:#E3F2FD">👵</div>
+            <div class="category-name">老人陪护</div>
+            <div class="category-count">156单/月</div>
+          </div>
+          <div class="category-card" onclick="showToast('洗衣收纳')">
+            <div class="category-icon" style="background:#F3E5F5">🧺</div>
+            <div class="category-name">洗衣收纳</div>
+            <div class="category-count">243单/月</div>
+          </div>
+          <div class="category-card" onclick="showToast('家电清洗')">
+            <div class="category-icon" style="background:#E0F7FA">🔧</div>
+            <div class="category-name">家电清洗</div>
+            <div class="category-count">412单/月</div>
+          </div>
+          <div class="category-card" onclick="showToast('软装养护')">
+            <div class="category-icon" style="background:#FFF8E1">🏠</div>
+            <div class="category-name">软装养护</div>
+            <div class="category-count">89单/月</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Popular -->
+      <div class="popular-section">
+        <div class="section-header" style="padding: 0 16px;">
+          <span class="section-title">热门推荐</span>
+          <span class="section-more" onclick="showToast('更多推荐')">查看更多 →</span>
+        </div>
+        <div class="popular-scroll">
+          <div class="popular-card" onclick="showPage('detail')">
+            <div class="popular-img">🧹</div>
+            <div class="popular-info">
+              <div class="popular-name">全屋深度保洁 · 4小时精洗</div>
+              <div class="popular-bottom">
+                <div class="popular-price num"><span class="unit">¥</span>189</div>
+                <div class="popular-sold">已售 2.3万</div>
+              </div>
+            </div>
+          </div>
+          <div class="popular-card" onclick="showToast('育婴师服务')">
+            <div class="popular-img" style="background:linear-gradient(135deg,#E8F5E9,#C8E6C9)">👶</div>
+            <div class="popular-info">
+              <div class="popular-name">专业育婴师 · 持证上岗</div>
+              <div class="popular-bottom">
+                <div class="popular-price num"><span class="unit">¥</span>150<span class="unit">/小时</span></div>
+                <div class="popular-sold">已售 8千</div>
+              </div>
+            </div>
+          </div>
+          <div class="popular-card" onclick="showToast('油烟机清洗')">
+            <div class="popular-img" style="background:linear-gradient(135deg,#E0F7FA,#B2EBF2)">🔥</div>
+            <div class="popular-info">
+              <div class="popular-name">油烟机拆洗 · 附赠消杀</div>
+              <div class="popular-bottom">
+                <div class="popular-price num"><span class="unit">¥</span>99</div>
+                <div class="popular-sold">已售 5.1万</div>
+              </div>
+            </div>
+          </div>
+          <div class="popular-card" onclick="showToast('老人陪护')">
+            <div class="popular-img" style="background:linear-gradient(135deg,#E3F2FD,#BBDEFB)">👵</div>
+            <div class="popular-info">
+              <div class="popular-name">全天老人陪护 · 医院陪诊</div>
+              <div class="popular-bottom">
+                <div class="popular-price num"><span class="unit">¥</span>220<span class="unit">/天</span></div>
+                <div class="popular-sold">已售 3千</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Masters -->
+      <div class="masters-section">
+        <div class="section-header" style="padding: 0 16px;">
+          <span class="section-title">金牌师傅</span>
+          <span class="section-more" onclick="showToast('更多师傅')">查看全部 →</span>
+        </div>
+        <div class="masters-scroll">
+          <div class="master-item"><div class="master-avatar">🧑‍🔧</div><div class="master-name">李师傅</div><div class="master-stars">★★★★★</div></div>
+          <div class="master-item"><div class="master-avatar">👩‍🔧</div><div class="master-name">王阿姨</div><div class="master-stars">★★★★★</div></div>
+          <div class="master-item"><div class="master-avatar">🧑‍🔧</div><div class="master-name">张师傅</div><div class="master-stars">★★★★☆</div></div>
+          <div class="master-item"><div class="master-avatar">👩‍🔧</div><div class="master-name">刘阿姨</div><div class="master-stars">★★★★★</div></div>
+          <div class="master-item"><div class="master-avatar">🧑‍🔧</div><div class="master-name">陈师傅</div><div class="master-stars">★★★★☆</div></div>
+        </div>
+      </div>
+
+      <!-- Promo -->
+      <div class="promo-banner">
+        <div class="promo-text">
+          <h4>🎁 邀请好友各得30元</h4>
+          <p>新用户首单立减，再返10%佣金</p>
+        </div>
+        <button class="promo-btn" onclick="showToast('邀请功能开发中')">立即邀请</button>
+      </div>
+
+      <div class="home-bottom-pad"></div>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-item active" onclick="switchTab('home')">
+        <div class="tab-icon">🏠</div>
+        <div class="tab-label">首页</div>
+      </div>
+      <div class="tab-item" onclick="switchTab('orders')">
+        <div class="tab-icon" style="position:relative">📋<span class="tab-badge">3</span></div>
+        <div class="tab-label">订单</div>
+      </div>
+      <div class="tab-item" onclick="showToast('发现页开发中')">
+        <div class="tab-icon">💡</div>
+        <div class="tab-label">发现</div>
+      </div>
+      <div class="tab-item" onclick="switchTab('mine')">
+        <div class="tab-icon">👤</div>
+        <div class="tab-label">我的</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SERVICE DETAIL PAGE ===== -->
+  <div class="page page-detail" id="page-detail">
+    <div class="nav-bar" style="background:var(--primary); position:absolute; width:100%;">
+      <span class="nav-title" style="color:#fff;">服务详情</span>
+    </div>
+    <div class="back-btn" onclick="showPage('home')">←</div>
+    <div class="detail-cover">
+      <div class="detail-cover-bg">🧹</div>
+      <div class="detail-cover-overlay"></div>
+      <div class="detail-cover-actions">
+        <div class="cover-btn" id="fav-btn" onclick="toggleFav()">🤍</div>
+        <div class="cover-btn" onclick="showToast('分享功能开发中')">↗</div>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-price-row">
+        <div class="detail-price num">¥<span id="detail-price">189</span></div>
+        <div class="detail-price-origin num">¥236</div>
+      </div>
+      <div class="detail-name">全屋深度保洁 · 4小时精洗</div>
+      <div class="detail-tags">
+        <span class="detail-tag">✓ 上门服务</span>
+        <span class="detail-tag">✓ 工具齐全</span>
+        <span class="detail-tag">✓ 90天质保</span>
+        <span class="detail-tag">✓ 背景核查</span>
+      </div>
+
+      <div class="detail-divider"></div>
+      <div class="detail-section-title">👤 服务师傅</div>
+      <div class="detail-worker">
+        <div class="worker-avatar">🧑‍🔧</div>
+        <div class="worker-info">
+          <div class="worker-name">李建国 · 金牌师傅</div>
+          <div class="worker-exp">从业 8 年 · 服务 2,340 单</div>
+          <div class="worker-tags">
+            <span class="worker-tag">持证上岗</span>
+            <span class="worker-tag">五星好评</span>
+          </div>
+        </div>
+        <div class="worker-score">
+          <div class="worker-stars">★★★★★</div>
+          <div class="worker-rating num">4.9</div>
+        </div>
+      </div>
+
+      <div class="detail-divider"></div>
+      <div class="detail-section-title">📋 服务内容</div>
+      <div class="detail-desc">
+        全屋深度精洗，覆盖客厅、卧室、厨房、卫生间四大区域。专业工具组合使用，去除陈年污渍，还原家的洁净本色。
+      </div>
+      <div class="detail-process">
+        <div class="process-step">
+          <div class="process-num">1</div>
+          <div class="process-text">
+            <div class="process-title">预约确认</div>
+            <div class="process-desc">客服确认地址与时间，分配最优师傅</div>
+          </div>
+        </div>
+        <div class="process-step">
+          <div class="process-num">2</div>
+          <div class="process-text">
+            <div class="process-title">上门服务</div>
+            <div class="process-desc">师傅准时上门，携带全套专业工具</div>
+          </div>
+        </div>
+        <div class="process-step">
+          <div class="process-num">3</div>
+          <div class="process-text">
+            <div class="process-title">深度清洁</div>
+            <div class="process-desc">分区作业，重点清洁厨房油污、卫生间水垢</div>
+          </div>
+        </div>
+        <div class="process-step">
+          <div class="process-num">4</div>
+          <div class="process-text">
+            <div class="process-title">验收交付</div>
+            <div class="process-desc">用户验收满意后签字，服务完成</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="detail-bottom-bar">
+      <button class="detail-action-btn btn-fav" id="fav-btn-bar" onclick="toggleFav()">🤍</button>
+      <button class="detail-action-btn btn-book" onclick="showPage('booking')">立即预约</button>
+    </div>
+  </div>
+
+  <!-- ===== BOOKING PAGE ===== -->
+  <div class="page page-booking" id="page-booking">
+    <div class="nav-bar" style="background:#fff; border-bottom:1px solid var(--divider);">
+      <span class="nav-title" style="color:var(--secondary);">确认预约</span>
+    </div>
+    <div class="back-btn" style="background:rgba(0,0,0,0.08); color:var(--secondary);" onclick="showPage('detail')">←</div>
+    <div style="height:44px"></div>
+    <div class="scroll-area" style="height:calc(100vh - 44px - 70px);">
+      <div class="booking-section">
+        <div class="booking-section-title">🧹 已选服务</div>
+        <div class="booking-service-preview">
+          <div class="booking-thumb">🧹</div>
+          <div class="booking-thumb-info">
+            <div class="booking-thumb-name">全屋深度保洁 · 4小时</div>
+            <div class="booking-thumb-price num">¥189 <span class="booking-thumb-unit">原价¥236</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="booking-section">
+        <div class="booking-section-title">📅 预约信息 <span>*</span></div>
+        <div class="booking-field">
+          <div class="booking-field-label">服务日期</div>
+          <div class="booking-field-value" onclick="showToast('日期选择器开发中')">请选择服务日期 <span class="booking-field-arrow">›</span></div>
+        </div>
+        <div class="booking-field">
+          <div class="booking-field-label">预约时间</div>
+          <div class="booking-field-value" onclick="showToast('时间选择器开发中')">请选择时间 <span class="booking-field-arrow">›</span></div>
+        </div>
+        <div class="booking-field">
+          <div class="booking-field-label">服务地址</div>
+          <div class="booking-field-value" onclick="showToast('地址管理开发中')">添加服务地址 <span class="booking-field-arrow">›</span></div>
+        </div>
+      </div>
+
+      <div class="booking-section">
+        <div class="booking-section-title">💬 备注信息</div>
+        <div class="booking-field">
+          <input class="booking-input" placeholder="如有特殊需求请备注（选填）" />
+        </div>
+      </div>
+
+      <div class="booking-section">
+        <div class="booking-section-title">🎟 优惠券</div>
+        <div class="booking-field">
+          <div class="booking-field-label">可用优惠</div>
+          <div class="booking-field-value" style="color:var(--accent);">-¥20 优惠券可用 <span class="booking-field-arrow">›</span></div>
+        </div>
+        <div class="booking-price-summary">
+          <div class="price-row"><span>服务费用</span><span class="num">¥189</span></div>
+          <div class="price-row"><span>优惠券</span><span class="discount num">-¥20</span></div>
+          <div class="price-row"><span>合计</span><span class="num">¥169</span></div>
+        </div>
+      </div>
+
+      <div style="height:20px"></div>
+    </div>
+    <div class="booking-bottom-bar">
+      <div class="booking-total">
+        <div class="booking-total-label">实付款</div>
+        <div class="booking-total-price num">¥169</div>
+      </div>
+      <button class="booking-submit" onclick="submitBooking()">确认预约</button>
+    </div>
+  </div>
+
+  <!-- ===== ORDERS PAGE ===== -->
+  <div class="page page-orders" id="page-orders">
+    <div class="nav-bar" style="background:#fff; border-bottom:1px solid var(--divider);">
+      <span class="nav-title" style="color:var(--secondary);">我的订单</span>
+    </div>
+    <div style="height:44px"></div>
+    <div class="orders-tabs">
+      <div class="orders-tab active" onclick="switchOrderTab(this, 'all')">全部</div>
+      <div class="orders-tab" onclick="switchOrderTab(this, 'pending')">待服务</div>
+      <div class="orders-tab" onclick="switchOrderTab(this, 'active')">服务中</div>
+      <div class="orders-tab" onclick="switchOrderTab(this, 'done')">已完成</div>
+    </div>
+    <div class="scroll-area" style="height:calc(100vh - 44px - 70px);">
+
+      <div class="order-card animate-in">
+        <div class="order-top">
+          <span class="order-name">订单号：20260417001</span>
+          <span class="order-status pending">待服务</span>
+        </div>
+        <div class="order-body">
+          <div class="order-thumb">🧹</div>
+          <div class="order-info">
+            <div class="order-service">全屋深度保洁 · 4小时</div>
+            <div class="order-meta"><span>📅 4月20日 10:00</span></div>
+            <div class="order-meta"><span>📍 杭州市西湖区龙湖天街</span></div>
+          </div>
+          <div class="order-price">
+            <div class="order-price-num num">¥189</div>
+            <div class="order-price-label">已付</div>
+          </div>
+        </div>
+        <div class="order-divider"></div>
+        <div class="order-bottom">
+          <button class="order-btn order-btn-outline" onclick="showToast('取消订单')">取消订单</button>
+          <button class="order-btn order-btn-primary" onclick="showToast('联系师傅')">联系师傅</button>
+        </div>
+      </div>
+
+      <div class="order-card animate-in" style="animation-delay:0.08s">
+        <div class="order-top">
+          <span class="order-name">订单号：20260415023</span>
+          <span class="order-status active">服务中</span>
+        </div>
+        <div class="order-body">
+          <div class="order-thumb" style="background:linear-gradient(135deg,#E0F7FA,#B2EBF2)">🔥</div>
+          <div class="order-info">
+            <div class="order-service">油烟机拆洗 · 附赠消杀</div>
+            <div class="order-meta"><span>📅 4月17日 14:00</span></div>
+            <div class="order-meta"><span>📍 杭州市滨江区星光大道</span></div>
+          </div>
+          <div class="order-price">
+            <div class="order-price-num num">¥99</div>
+            <div class="order-price-label">已付</div>
+          </div>
+        </div>
+        <div class="order-divider"></div>
+        <div class="order-bottom">
+          <button class="order-btn order-btn-primary" onclick="showToast('查看进度')">查看进度</button>
+        </div>
+      </div>
+
+      <div class="order-card animate-in" style="animation-delay:0.16s">
+        <div class="order-top">
+          <span class="order-name">订单号：20260410007</span>
+          <span class="order-status done">已完成</span>
+        </div>
+        <div class="order-body">
+          <div class="order-thumb" style="background:linear-gradient(135deg,#FFF3E0,#FFE0CC)">👶</div>
+          <div class="order-info">
+            <div class="order-service">专业育婴师 · 陪护服务</div>
+            <div class="order-meta"><span>📅 4月10日 全天</span></div>
+            <div class="order-meta"><span>📍 杭州市上城区市民中心</span></div>
+          </div>
+          <div class="order-price">
+            <div class="order-price-num num">¥300</div>
+            <div class="order-price-label">已付</div>
+          </div>
+        </div>
+        <div class="order-divider"></div>
+        <div class="order-bottom">
+          <button class="order-btn order-btn-outline" onclick="showToast('再次预约')">再次预约</button>
+          <button class="order-btn order-btn-primary" onclick="showToast('去评价')">去评价</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-item" onclick="switchTab('home')">
+        <div class="tab-icon">🏠</div>
+        <div class="tab-label">首页</div>
+      </div>
+      <div class="tab-item active" onclick="switchTab('orders')">
+        <div class="tab-icon" style="position:relative">📋<span class="tab-badge">3</span></div>
+        <div class="tab-label">订单</div>
+      </div>
+      <div class="tab-item" onclick="showToast('发现页开发中')">
+        <div class="tab-icon">💡</div>
+        <div class="tab-label">发现</div>
+      </div>
+      <div class="tab-item" onclick="switchTab('mine')">
+        <div class="tab-icon">👤</div>
+        <div class="tab-label">我的</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MINE PAGE ===== -->
+  <div class="page page-mine" id="page-mine">
+    <div class="mine-header">
+      <div class="mine-profile">
+        <div class="mine-avatar">👤</div>
+        <div class="mine-info">
+          <h2>吴成成</h2>
+          <div class="mine-vip">⭐ 黄金会员</div>
+        </div>
+      </div>
+    </div>
+    <div class="mine-stats">
+      <div class="mine-stat"><div class="mine-stat-num num">5</div><div class="mine-stat-label">订单数</div></div>
+      <div class="mine-stat"><div class="mine-stat-num num">3</div><div class="mine-stat-label">优惠券</div></div>
+      <div class="mine-stat"><div class="mine-stat-num num">1,280</div><div class="mine-stat-label">积分</div></div>
+    </div>
+
+    <div class="mine-menu" style="margin-top:24px">
+      <div class="mine-menu-title">常用功能</div>
+      <div class="mine-menu-grid">
+        <div class="mine-menu-item" onclick="switchTab('orders')">
+          <span class="mine-menu-icon">📋</span>
+          <span class="mine-menu-label">我的订单</span>
+        </div>
+        <div class="mine-menu-item" onclick="showToast('地址管理')">
+          <span class="mine-menu-icon">📍</span>
+          <span class="mine-menu-label">地址管理</span>
+        </div>
+        <div class="mine-menu-item" onclick="showToast('优惠券')">
+          <span class="mine-menu-icon">🎟</span>
+          <span class="mine-menu-label">优惠券</span>
+        </div>
+        <div class="mine-menu-item" onclick="showToast('收藏')">
+          <span class="mine-menu-icon">❤️</span>
+          <span class="mine-menu-label">我的收藏</span>
+        </div>
+        <div class="mine-menu-item" onclick="showToast('评价管理')">
+          <span class="mine-menu-icon">⭐</span>
+          <span class="mine-menu-label">我的评价</span>
+        </div>
+        <div class="mine-menu-item" onclick="showToast('发票管理')">
+          <span class="mine-menu-icon">🧾</span>
+          <span class="mine-menu-label">发票管理</span>
+        </div>
+        <div class="mine-menu-item" onclick="showToast('联系客服')">
+          <span class="mine-menu-icon">📞</span>
+          <span class="mine-menu-label">联系客服</span>
+        </div>
+        <div class="mine-menu-item" onclick="showToast('设置')">
+          <span class="mine-menu-icon">⚙️</span>
+          <span class="mine-menu-label">设置</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding: 16px; text-align:center;">
+      <button style="background:none; border:none; color:var(--muted); font-size:13px; cursor:pointer; padding:8px 20px;" onclick="showToast('已退出登录')">退出登录</button>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-item" onclick="switchTab('home')">
+        <div class="tab-icon">🏠</div>
+        <div class="tab-label">首页</div>
+      </div>
+      <div class="tab-item" onclick="switchTab('orders')">
+        <div class="tab-icon" style="position:relative">📋<span class="tab-badge">3</span></div>
+        <div class="tab-label">订单</div>
+      </div>
+      <div class="tab-item" onclick="showToast('发现页开发中')">
+        <div class="tab-icon">💡</div>
+        <div class="tab-label">发现</div>
+      </div>
+      <div class="tab-item active" onclick="switchTab('mine')">
+        <div class="tab-icon">👤</div>
+        <div class="tab-label">我的</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Page Navigation
+  function showPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  // Tab Navigation
+  function switchTab(tab) {
+    // Update tab bar
+    const allTabs = document.querySelectorAll('.tab-item');
+    allTabs.forEach(t => t.classList.remove('active'));
+
+    const tabBarItems = document.querySelectorAll('.tab-bar .tab-item');
+    tabBarItems.forEach(t => t.classList.remove('active'));
+
+    let tabIndex = { home: 0, orders: 1, discover: 2, mine: 3 }[tab] ?? 0;
+    if (tab === 'mine') tabIndex = 3;
+    if (tab === 'orders') tabIndex = 1;
+
+    showPage(tab);
+  }
+
+  // Order Tabs
+  function switchOrderTab(el, type) {
+    document.querySelectorAll('.orders-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    showToast('筛选：' + type);
+  }
+
+  // Favorite toggle
+  let isFav = false;
+  function toggleFav() {
+    isFav = !isFav;
+    const hearts = document.querySelectorAll('#fav-btn, #fav-btn-bar');
+    hearts.forEach(h => { h.textContent = isFav ? '❤️' : '🤍'; h.style.transform = 'scale(1.3)'; });
+    setTimeout(() => hearts.forEach(h => { h.style.transform = ''; }), 200);
+    showToast(isFav ? '已收藏服务' : '已取消收藏');
+  }
+
+  // Submit booking
+  function submitBooking() {
+    showToast('✅ 预约成功！客服稍后联系您');
+    setTimeout(() => showPage('orders'), 1200);
+  }
+
+  // Toast
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  // Scroll effect on home header
+  const homeScroll = document.getElementById('home-scroll');
+  const homeHeader = document.getElementById('home-header');
+  if (homeScroll) {
+    homeScroll.addEventListener('scroll', () => {
+      const scrolled = homeScroll.scrollTop > 20;
+      homeHeader.classList.toggle('scrolled', scrolled);
+    });
+  }
+</script>
+</body>
+</html>
